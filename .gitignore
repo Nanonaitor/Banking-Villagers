@@ -4,6 +4,7 @@ run/
 *.log
 .idea/
 deployment-backups/
+profile-backups/
 tools/deploy-*.ps1
 tools/install-testing.ps1
 tools/update-*.mjs

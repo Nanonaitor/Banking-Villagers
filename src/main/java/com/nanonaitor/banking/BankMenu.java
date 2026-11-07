@@ -7,6 +7,7 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.inventory.*;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.network.FriendlyByteBuf;
+import java.util.function.BooleanSupplier;
 
 public final class BankMenu extends AbstractContainerMenu {
     public static final int PAGE_SIZE=54;
@@ -15,9 +16,13 @@ public final class BankMenu extends AbstractContainerMenu {
     private final BankData.Account account;
     private final Villager banker;
     private final Player owner;
+    private final BooleanSupplier remoteValid;
+    private final Runnable remoteClose;
     public BankMenu(int id,Inventory inv,FriendlyByteBuf buf){this(id,inv,null,null);}
-    public BankMenu(int id,Inventory inv,BankData.Account account,Villager banker){
+    public BankMenu(int id,Inventory inv,BankData.Account account,Villager banker){this(id,inv,account,banker,null,null);}
+    public BankMenu(int id,Inventory inv,BankData.Account account,Villager banker,BooleanSupplier remoteValid,Runnable remoteClose){
         super(BankingVillagers.BANK_MENU.get(),id);this.account=account;this.banker=banker;this.owner=inv.player;
+        this.remoteValid=remoteValid;this.remoteClose=remoteClose;
         for(int i=0;i<PAGE_SIZE;i++)addSlot(new Slot(display,i,8+(i%9)*18,36+(i/9)*18){
             @Override public boolean mayPlace(ItemStack s){return false;}
             @Override public boolean mayPickup(Player p){return false;}
@@ -41,7 +46,12 @@ public final class BankMenu extends AbstractContainerMenu {
         }
     }
     @Override public void broadcastChanges(){refresh();super.broadcastChanges();}
-    @Override public boolean stillValid(Player p){return account==null||banker!=null&&banker.isAlive()&&banker.level()==p.level()&&p.distanceToSqr(banker)<64&&BankingVillagers.isBanker(banker);}
+    @Override public boolean stillValid(Player p){
+        if(account==null)return true;
+        if(remoteValid!=null)return remoteValid.getAsBoolean()&&banker!=null&&banker.isAlive()&&BankingVillagers.isBanker(banker);
+        return banker!=null&&banker.isAlive()&&banker.level()==p.level()&&p.distanceToSqr(banker)<64&&BankingVillagers.isBanker(banker);
+    }
+    @Override public void removed(Player p){super.removed(p);if(remoteClose!=null)remoteClose.run();}
     @Override public boolean clickMenuButton(Player p,int button){
         if(account==null||!stillValid(p)||button<0||button>1)return false;
         info.set(0,Math.max(0,Math.min(pages()-1,page()+(button==0?-1:1))));broadcastChanges();return true;

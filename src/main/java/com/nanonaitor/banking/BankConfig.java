@@ -4,7 +4,8 @@ import net.minecraftforge.common.ForgeConfigSpec;
 
 public final class BankConfig {
     public static final ForgeConfigSpec SPEC;
-    public static final ForgeConfigSpec.IntValue START, SIZE_MULTIPLIER, SIZE_LEVELS, STACK_MULTIPLIER, STACK_LEVELS, VILLAGE_WEIGHT;
+    public static final ForgeConfigSpec.IntValue START, SIZE_MULTIPLIER, SIZE_LEVELS, STACK_MULTIPLIER, STACK_LEVELS, VILLAGE_CHANCE;
+    public static final ForgeConfigSpec.BooleanValue GENERATE_VILLAGE_BANKS;
     public static final ForgeConfigSpec.ConfigValue<String> CURRENCY;
     public static final ForgeConfigSpec.IntValue[] COST = new ForgeConfigSpec.IntValue[2];
     static {
@@ -20,7 +21,8 @@ public final class BankConfig {
         COST[0]=b.comment("Quantity of currencyItem charged for the space upgrade. Applied immediately; no certificate is given. Legacy setting name retained for compatibility.").defineInRange("spaceCertificateCost",32,1,4096);
         COST[1]=b.comment("Quantity of currencyItem charged for the stack upgrade. Applied immediately; no certificate is given. Payment is taken from main inventory and hotbar.").defineInRange("stackCertificateCost",64,1,4096);
         b.pop().push("villages");
-        VILLAGE_WEIGHT=b.comment("Bank stall weight in vanilla village house pools. 0 disables generation. Applies only to newly generated villages; not guaranteed in every village.").defineInRange("boothWeight",3,0,30);
+        GENERATE_VILLAGE_BANKS=b.comment("Whether newly generated villages may receive a bank location.").define("generateVillageBanks",true);
+        VILLAGE_CHANCE=b.comment("Chance that a newly generated village receives exactly one bank location. 0 disables generation.").defineInRange("bankLocationChance",40,0,100);
         b.pop(); SPEC=b.build();
     }
     public static int capacity(int upgrades) { return (int)Math.min(16384,START.get()*Math.pow(SIZE_MULTIPLIER.get(),Math.min(8,Math.max(0,upgrades)))); }
