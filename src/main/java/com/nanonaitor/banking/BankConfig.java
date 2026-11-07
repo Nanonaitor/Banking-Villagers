@@ -9,5 +9,6 @@ public final class BankConfig {
  @Config.RangeInt(min=1,max=4096) public static int spaceCost=32;
  @Config.RangeInt(min=1,max=4096) public static int stackCost=64;
  @Config.Comment("Chance that a villager breeding baby is a banker, from 0 to 1.") @Config.RangeDouble(min=0,max=1) public static double babyBankerChance=.1;
- @Config.Comment("Village bank house weight. 0 disables new bank houses. Restart required.") @Config.RangeInt(min=0,max=30) public static int villageWeight=3;
+ @Config.Comment("Whether newly generated villages may receive a bank location. Restart required.") public static boolean generateVillageBanks=true;
+ @Config.Comment("Chance that a newly generated village receives exactly one bank location, from 0 to 100. Restart required.") @Config.RangeInt(min=0,max=100) public static int bankLocationChance=40;
 }

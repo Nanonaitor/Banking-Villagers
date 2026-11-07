@@ -6,6 +6,7 @@ import net.minecraft.client.renderer.entity.*;
 import net.minecraft.client.renderer.entity.layers.LayerRenderer;
 import net.minecraft.client.renderer.block.model.ModelResourceLocation;
 import net.minecraft.entity.passive.EntityVillager;
+import net.minecraft.entity.monster.EntityZombieVillager;
 import net.minecraft.item.Item;
 import net.minecraft.util.ResourceLocation;
 import net.minecraftforge.client.event.ModelRegistryEvent;
@@ -23,5 +24,11 @@ public final class ClientSetup {
    public boolean shouldCombineTextures(){return false;}
   });}
   @Override protected ResourceLocation getEntityTexture(EntityVillager v){return new ResourceLocation("minecraft","textures/entity/villager/villager.png");}
+ }
+ static final class ZombieRenderer extends RenderZombieVillager {
+  ZombieRenderer(RenderManager m){super(m);addLayer(new LayerRenderer<EntityZombieVillager>(){
+   public void doRenderLayer(EntityZombieVillager v,float a,float b,float partial,float age,float yaw,float pitch,float scale){bindTexture(new ResourceLocation(BankingVillagers.ID,"textures/entity/villager/profession/banker.png"));GlStateManager.color(1,1,1,1);getMainModel().render(v,a,b,age,yaw,pitch,scale);}
+   public boolean shouldCombineTextures(){return false;}
+  });}
  }
 }

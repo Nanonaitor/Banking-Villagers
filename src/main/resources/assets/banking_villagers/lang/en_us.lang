@@ -4,3 +4,4 @@ item.banking_villagers.stack_certificate.name=Double Stacking
 entity.banking_villagers.banker.name=Banker
 itemGroup.banking_villagers=Banking Villagers
 entity.Villager.banker=Banker
+entity.banking_villagers.zombie_banker.name=Zombie Banker

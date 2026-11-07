@@ -12,8 +12,8 @@ public final class VillageBank extends StructureVillagePieces.Village {
  private boolean spawned;
  public VillageBank(){}
  private VillageBank(StructureVillagePieces.Start start,int type,StructureBoundingBox b,EnumFacing f){super(start,type);boundingBox=b;setCoordBaseMode(f);}
- public static void register(){MapGenStructureIO.registerStructureComponent(VillageBank.class,"BankingVillage");if(BankConfig.villageWeight<=0)return;VillagerRegistry.instance().registerVillageCreationHandler(new VillagerRegistry.IVillageCreationHandler(){
-  public StructureVillagePieces.PieceWeight getVillagePieceWeight(Random r,int size){return new StructureVillagePieces.PieceWeight(VillageBank.class,BankConfig.villageWeight,1);}
+ public static void register(){MapGenStructureIO.registerStructureComponent(VillageBank.class,"BankingVillage");if(!BankConfig.generateVillageBanks||BankConfig.bankLocationChance<=0)return;VillagerRegistry.instance().registerVillageCreationHandler(new VillagerRegistry.IVillageCreationHandler(){
+  public StructureVillagePieces.PieceWeight getVillagePieceWeight(Random r,int size){return new StructureVillagePieces.PieceWeight(VillageBank.class,r.nextInt(100)<BankConfig.bankLocationChance?10000:0,1);}
   public Class<?> getComponentClass(){return VillageBank.class;}
   public StructureVillagePieces.Village buildComponent(StructureVillagePieces.PieceWeight w,StructureVillagePieces.Start start,List<StructureComponent> list,Random r,int x,int y,int z,EnumFacing f,int type){StructureBoundingBox b=StructureBoundingBox.getComponentToAddBoundingBox(x,y,z,0,0,0,7,6,7,f);return canVillageGoDeeper(b)&&StructureComponent.findIntersecting(list,b)==null?new VillageBank(start,type,b,f):null;}
  });}

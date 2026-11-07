@@ -12,13 +12,13 @@ import net.minecraftforge.event.entity.living.BabyEntitySpawnEvent;
 import net.minecraftforge.fml.common.registry.*;
 import net.minecraftforge.fml.common.network.*;
 import net.minecraftforge.common.MinecraftForge;
-@Mod(modid=BankingVillagers.ID,name="Banking Villagers",version="0.1.1",guiFactory="com.nanonaitor.banking.client.ConfigFactory")
+@Mod(modid=BankingVillagers.ID,name="Banking Villagers",version="0.1.4",guiFactory="com.nanonaitor.banking.client.ConfigFactory")
 @Mod.EventBusSubscriber(modid=BankingVillagers.ID)
 public final class BankingVillagers implements IGuiHandler {
  public static final String ID="banking_villagers";
  public static final net.minecraft.creativetab.CreativeTabs TAB=new net.minecraft.creativetab.CreativeTabs(ID){
   @Override public ItemStack getTabIconItem(){return new ItemStack(BOOTH);}
-  @Override public void displayAllRelevantItems(net.minecraft.util.NonNullList<ItemStack> list){super.displayAllRelevantItems(list);ItemStack egg=new ItemStack(net.minecraft.init.Items.SPAWN_EGG);ItemMonsterPlacer.applyEntityIdToItemStack(egg,new ResourceLocation(ID,"banker"));list.add(egg);}
+  @Override public void displayAllRelevantItems(net.minecraft.util.NonNullList<ItemStack> list){super.displayAllRelevantItems(list);ItemStack egg=new ItemStack(net.minecraft.init.Items.SPAWN_EGG);ItemMonsterPlacer.applyEntityIdToItemStack(egg,new ResourceLocation(ID,"banker"));list.add(egg);ItemStack zombieEgg=new ItemStack(net.minecraft.init.Items.SPAWN_EGG);ItemMonsterPlacer.applyEntityIdToItemStack(zombieEgg,new ResourceLocation(ID,"zombie_banker"));list.add(zombieEgg);}
  };
  public static VillagerRegistry.VillagerProfession BANKER_PROFESSION;
  @Mod.Instance public static BankingVillagers instance;
@@ -42,11 +42,19 @@ public final class BankingVillagers implements IGuiHandler {
   BankerEntity banker=new BankerEntity(e.getWorld());banker.readFromNBT(data);banker.setProfession(BANKER_PROFESSION);
   if(e.getWorld().spawnEntity(banker))e.setCanceled(true);
  }
+ @SubscribeEvent public static void zombieBankerSpawn(net.minecraftforge.event.entity.EntityJoinWorldEvent e){
+  if(e.getWorld().isRemote||e.getEntity().getClass()!=net.minecraft.entity.monster.EntityZombieVillager.class||BANKER_PROFESSION==null)return;
+  net.minecraft.entity.monster.EntityZombieVillager zombie=(net.minecraft.entity.monster.EntityZombieVillager)e.getEntity();
+  BankerEntity sample=new BankerEntity(e.getWorld());if(zombie.getProfession()!=sample.getProfession())return;
+  net.minecraft.nbt.NBTTagCompound data=new net.minecraft.nbt.NBTTagCompound();zombie.writeToNBT(data);
+  ZombieBankerEntity banker=new ZombieBankerEntity(e.getWorld());banker.readFromNBT(data);banker.setProfession(sample.getProfession());
+  if(e.getWorld().spawnEntity(banker))e.setCanceled(true);
+ }
  @SubscribeEvent public static void items(RegistryEvent.Register<Item> e){e.getRegistry().registerAll(new ItemBlock(BOOTH).setRegistryName(BOOTH.getRegistryName()),SPACE,STACK);}
- @Mod.EventHandler public void pre(FMLPreInitializationEvent e){EntityRegistry.registerModEntity(new ResourceLocation(ID,"banker"),BankerEntity.class,"banker",0,this,64,3,true,0x171717,0xddbb44);NetworkRegistry.INSTANCE.registerGuiHandler(this,this);proxy.pre();}
+ @Mod.EventHandler public void pre(FMLPreInitializationEvent e){EntityRegistry.registerModEntity(new ResourceLocation(ID,"banker"),BankerEntity.class,"banker",0,this,64,3,true,0x171717,0xddbb44);EntityRegistry.registerModEntity(new ResourceLocation(ID,"zombie_banker"),ZombieBankerEntity.class,"zombie_banker",1,this,64,3,true,0x315234,0xd6b24f);NetworkRegistry.INSTANCE.registerGuiHandler(this,this);proxy.pre();}
  @Mod.EventHandler public void init(FMLInitializationEvent e){VillageBank.register();}
  @SubscribeEvent public static void config(net.minecraftforge.fml.client.event.ConfigChangedEvent.OnConfigChangedEvent e){if(ID.equals(e.getModID()))net.minecraftforge.common.config.ConfigManager.sync(ID,net.minecraftforge.common.config.Config.Type.INSTANCE);}
  @SubscribeEvent public static void baby(BabyEntitySpawnEvent e){if(e.getChild() instanceof net.minecraft.entity.passive.EntityVillager&&e.getParentA().getRNG().nextDouble()<BankConfig.babyBankerChance){BankerEntity b=new BankerEntity(e.getParentA().world);b.setGrowingAge(-24000);e.setChild(b);}}
- @Override public Object getServerGuiElement(int id,EntityPlayer p,World w,int x,int y,int z){if(id==0){net.minecraft.entity.Entity e=w.getEntityByID(x);return e instanceof BankerEntity?new BankMenu(p.inventory,(BankerEntity)e):null;}BlockPos pos=new BlockPos(x,y,z);return w.getBlockState(pos).getBlock()==BOOTH?new BoothMenu(p.inventory,pos):null;}
- @Override public Object getClientGuiElement(int id,EntityPlayer p,World w,int x,int y,int z){if(id==0){net.minecraft.entity.Entity e=w.getEntityByID(x);return e instanceof BankerEntity?new com.nanonaitor.banking.client.BankScreen(new BankMenu(p.inventory,(BankerEntity)e),p):null;}return new com.nanonaitor.banking.client.BoothScreen(new BoothMenu(p.inventory,new BlockPos(x,y,z)));}
+ @Override public Object getServerGuiElement(int id,EntityPlayer p,World w,int x,int y,int z){if(id==2)return RemoteBankAccess.createMenu(p);if(id==0){net.minecraft.entity.Entity e=w.getEntityByID(x);return e instanceof BankerEntity?new BankMenu(p.inventory,(BankerEntity)e):null;}BlockPos pos=new BlockPos(x,y,z);return w.getBlockState(pos).getBlock()==BOOTH?new BoothMenu(p.inventory,pos):null;}
+ @Override public Object getClientGuiElement(int id,EntityPlayer p,World w,int x,int y,int z){if(id==2)return new com.nanonaitor.banking.client.BankScreen(new BankMenu(p.inventory,new BankerEntity(w)),p);if(id==0){net.minecraft.entity.Entity e=w.getEntityByID(x);return e instanceof BankerEntity?new com.nanonaitor.banking.client.BankScreen(new BankMenu(p.inventory,(BankerEntity)e),p):null;}return new com.nanonaitor.banking.client.BoothScreen(new BoothMenu(p.inventory,new BlockPos(x,y,z)));}
 }
