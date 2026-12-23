@@ -27,7 +27,7 @@ public final class ClientSetup {
  }
  static final class ZombieRenderer extends RenderZombieVillager {
   ZombieRenderer(RenderManager m){super(m);addLayer(new LayerRenderer<EntityZombieVillager>(){
-   public void doRenderLayer(EntityZombieVillager v,float a,float b,float partial,float age,float yaw,float pitch,float scale){bindTexture(new ResourceLocation(BankingVillagers.ID,"textures/entity/villager/profession/banker.png"));GlStateManager.color(1,1,1,1);getMainModel().render(v,a,b,age,yaw,pitch,scale);}
+   public void doRenderLayer(EntityZombieVillager v,float a,float b,float partial,float age,float yaw,float pitch,float scale){bindTexture(new ResourceLocation(BankingVillagers.ID,"textures/entity/zombie_villager/profession/banker.png"));GlStateManager.color(1,1,1,1);getMainModel().render(v,a,b,age,yaw,pitch,scale);}
    public boolean shouldCombineTextures(){return false;}
   });}
  }

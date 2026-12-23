@@ -9,8 +9,8 @@ public final class ZombieBankerEntity extends EntityZombieVillager {
 
     private void forceBankerProfession() {
         if (BankingVillagers.BANKER_PROFESSION == null) return;
-        BankerEntity sample = new BankerEntity(world);
-        setProfession(sample.getProfession());
+        int id = net.minecraftforge.fml.common.registry.VillagerRegistry.getId(BankingVillagers.BANKER_PROFESSION);
+        if (getProfession() != id) setProfession(id);
     }
 
     @Override public void onLivingUpdate() { forceBankerProfession(); super.onLivingUpdate(); }
