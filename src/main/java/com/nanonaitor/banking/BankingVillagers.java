@@ -12,7 +12,7 @@ import net.minecraftforge.event.entity.living.BabyEntitySpawnEvent;
 import net.minecraftforge.fml.common.registry.*;
 import net.minecraftforge.fml.common.network.*;
 import net.minecraftforge.common.MinecraftForge;
-@Mod(modid=BankingVillagers.ID,name="Banking Villagers",version="0.1.4",guiFactory="com.nanonaitor.banking.client.ConfigFactory")
+@Mod(modid=BankingVillagers.ID,name="Banking Villagers",version="0.1.5",guiFactory="com.nanonaitor.banking.client.ConfigFactory")
 @Mod.EventBusSubscriber(modid=BankingVillagers.ID)
 public final class BankingVillagers implements IGuiHandler {
  public static final String ID="banking_villagers";

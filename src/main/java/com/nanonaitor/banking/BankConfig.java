@@ -11,4 +11,5 @@ public final class BankConfig {
  @Config.Comment("Chance that a villager breeding baby is a banker, from 0 to 1.") @Config.RangeDouble(min=0,max=1) public static double babyBankerChance=.1;
  @Config.Comment("Whether newly generated villages may receive a bank location. Restart required.") public static boolean generateVillageBanks=true;
  @Config.Comment("Chance that a newly generated village receives exactly one bank location, from 0 to 100. Restart required.") @Config.RangeInt(min=0,max=100) public static int bankLocationChance=40;
+ @Config.Comment("Give every player all of this mod's recipes in the vanilla recipe book when they join. Off: the book is left alone.") public static boolean unlockRecipesInBook=false;
 }
