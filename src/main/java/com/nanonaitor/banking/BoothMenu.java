@@ -42,6 +42,12 @@ public final class BoothMenu extends AbstractContainerMenu {
         }
         return null;
     }
+    private Villager found;private int rescan;
+    /** Looking through every loaded entity is slow, so an open booth only does it once per second. */
+    private Villager nearbyBanker(){
+        if(rescan--<=0||found!=null&&!found.isAlive()){rescan=20;found=banker();}
+        return found;
+    }
     private void refresh(){
         if(level.isClientSide)return;
         var a=account();int total=owner.getInventory().items.stream().filter(s->s.is(currency())).mapToInt(ItemStack::getCount).sum();
@@ -49,7 +55,7 @@ public final class BoothMenu extends AbstractContainerMenu {
         data.set(2,Item.getId(currency()));data.set(3,a.spaceUpgrades);data.set(4,a.stackUpgrades);
         data.set(5,total>=cost(0)&&a.spaceUpgrades==0&&BankConfig.SIZE_LEVELS.get()>0&&a.capacity()<16384?1:0);
         data.set(6,total>=cost(1)&&a.stackUpgrades==0&&BankConfig.STACK_LEVELS.get()>0?1:0);
-        Villager v=banker();data.set(7,v==null?0:1);
+        Villager v=nearbyBanker();data.set(7,v==null?0:1);
         data.set(8,v==null?0:(int)Math.max(0,v.getPersistentData().getLong("BankBellUntil")-level.getGameTime()));
     }
     @Override public void broadcastChanges(){refresh();super.broadcastChanges();}

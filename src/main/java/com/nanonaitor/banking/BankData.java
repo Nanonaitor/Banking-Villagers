@@ -29,6 +29,8 @@ public final class BankData extends SavedData {
     }
     public static final class Account {
         private final NavigableMap<Integer,Entry> items=new TreeMap<>();
+        /** Items whose mod is not installed right now. They are kept as saved and come back with the mod. */
+        private final List<CompoundTag> missing=new ArrayList<>();
         private final Runnable dirty;
         public int spaceUpgrades,stackUpgrades;
         public Account(Runnable dirty){this.dirty=dirty;}
@@ -67,13 +69,16 @@ public final class BankData extends SavedData {
         }
         public CompoundTag save() {
             CompoundTag root=new CompoundTag();root.putInt("Space",spaceUpgrades);root.putInt("Stack",stackUpgrades);
-            ListTag list=new ListTag();items.forEach((slot,e)->{CompoundTag t=new CompoundTag();t.putInt("Slot",slot);t.putInt("Count",e.count);t.put("Item",e.item.save(new CompoundTag()));list.add(t);});root.put("Items",list);return root;
+            ListTag list=new ListTag();items.forEach((slot,e)->{CompoundTag t=new CompoundTag();t.putInt("Slot",slot);t.putInt("Count",e.count);t.put("Item",e.item.save(new CompoundTag()));list.add(t);});missing.forEach(t->list.add(t.copy()));root.put("Items",list);return root;
         }
         public static Account load(CompoundTag root,Runnable dirty) {
             Account a=new Account(dirty);a.spaceUpgrades=Math.max(0,Math.min(8,root.getInt("Space")));a.stackUpgrades=Math.max(0,Math.min(4,root.getInt("Stack")));
             for(Tag tag:root.getList("Items",Tag.TAG_COMPOUND)){
                 CompoundTag t=(CompoundTag)tag;int slot=t.getInt("Slot"),n=t.getInt("Count");ItemStack item=ItemStack.of(t.getCompound("Item"));
-                if(slot>=0&&slot<1048576&&n>0&&!item.isEmpty())a.items.put(slot,new Entry(item,n));
+                if(slot<0||slot>=1048576||n<=0)continue;
+                if(item.isEmpty()){a.missing.add(t.copy());continue;}
+                while(a.items.containsKey(slot))slot++;
+                a.items.put(slot,new Entry(item,n));
             }return a;
         }
     }
