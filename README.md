@@ -1,6 +1,6 @@
 # Banking Villagers
 
-A personal bank with a familiar face. For Minecraft **1.20.1**, **Forge 47.4.18+**, and **Java 17**. Current version: **0.1.11**.
+A personal bank with a familiar face. For Minecraft **1.20.1**, **Forge 47.4.18+**, and **Java 17**. Current version: **0.1.12**.
 
 Right-click a banker to open your own storage. Every banker accesses the same bank for you in that world, while other players have their own separate accounts. This storage is separate from your vanilla Ender Chest.
 

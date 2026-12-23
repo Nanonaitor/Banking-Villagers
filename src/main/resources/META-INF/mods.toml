@@ -4,6 +4,7 @@ license="All Rights Reserved"
 [[mods]]
 modId="banking_villagers"
 version="${version}"
+logoFile="assets/banking_villagers/logo.png"
 displayName="Banking Villagers"
 authors="Nanonaitor"
 description='''Personal, persistent village banks with configurable certificate upgrades.'''

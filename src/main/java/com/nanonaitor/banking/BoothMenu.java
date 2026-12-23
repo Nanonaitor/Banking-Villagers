@@ -82,7 +82,7 @@ public final class BoothMenu extends AbstractContainerMenu {
             v.teleportTo(at.getX()+.5,at.getY(),at.getZ()+.5);v.setDeltaMovement(0,0,0);v.fallDistance=0;
             level.playSound(null,pos,SoundEvents.BELL_BLOCK,SoundSource.BLOCKS,1,1);broadcastChanges();return true;
         }
-        owner.displayClientMessage(net.minecraft.network.chat.Component.literal("No safe empty space beside this booth."),true);
+        owner.displayClientMessage(Text.of("No safe empty space beside this booth."),true);
         broadcastChanges();return false;
     }
     @Override public ItemStack quickMoveStack(Player p,int i){return ItemStack.EMPTY;}

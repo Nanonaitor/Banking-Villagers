@@ -1,4 +1,5 @@
 package com.nanonaitor.banking.client;
+import com.nanonaitor.banking.Text;
 import com.nanonaitor.banking.BankMenu;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.Button;
@@ -11,13 +12,13 @@ public final class BankScreen extends AbstractContainerScreen<BankMenu> {
     private Button prev,next;
     private EditBox search;
     private String query="";
-    public BankScreen(BankMenu menu,Inventory inv,Component title){super(menu,inv,Component.literal(inv.player.getGameProfile().getName()+"'s Bank"));imageWidth=176;imageHeight=248;inventoryLabelY=154;}
+    public BankScreen(BankMenu menu,Inventory inv,Component title){super(menu,inv,Text.of("%s's Bank",inv.player.getGameProfile().getName()));imageWidth=176;imageHeight=248;inventoryLabelY=154;}
     @Override protected void init(){
         super.init();
         prev=addRenderableWidget(Button.builder(Component.literal("<"),b->minecraft.gameMode.handleInventoryButtonClick(menu.containerId,0)).bounds(leftPos+8,topPos+17,20,16).build());
         next=addRenderableWidget(Button.builder(Component.literal(">"),b->minecraft.gameMode.handleInventoryButtonClick(menu.containerId,1)).bounds(leftPos+148,topPos+17,20,16).build());
-        search=new EditBox(font,leftPos+34,topPos+17,108,16,Component.literal("Search Bank"));
-        search.setHint(Component.literal("Search..."));search.setMaxLength(100);search.setValue(query);
+        search=new EditBox(font,leftPos+34,topPos+17,108,16,Text.of("Search Bank"));
+        search.setHint(Text.of("Search..."));search.setMaxLength(100);search.setValue(query);
         search.setResponder(value->query=value);addRenderableWidget(search);
     }
     @Override protected void containerTick(){super.containerTick();prev.active=menu.page()>0;next.active=menu.page()+1<menu.pages();}
@@ -29,7 +30,7 @@ public final class BankScreen extends AbstractContainerScreen<BankMenu> {
     @Override protected void renderLabels(GuiGraphics g,int mx,int my){
         g.drawString(font,title,8,5,0x404040,false);
         String page=(menu.page()+1)+" / "+menu.pages();g.drawString(font,page,168-font.width(page),145,0x303030,false);
-        g.drawString(font,"Capacity: "+menu.capacity()+ "",8,145,0x354839,false);
+        g.drawString(font,Text.of("Capacity: %s",menu.capacity()),8,145,0x354839,false);
         g.drawString(font,playerInventoryTitle,8,154,0x404040,false);
         // Use Minecraft's decoration renderer: transparent background, normal shadow,
         // right-aligned count, and no count label for a single item.
@@ -51,6 +52,6 @@ public final class BankScreen extends AbstractContainerScreen<BankMenu> {
             }g.pose().popPose();
         }
         renderTooltip(g,mx,my);
-        if(hoveredSlot!=null&&hoveredSlot.index<54&&!menu.usable(hoveredSlot.index)&&hoveredSlot.getItem().isEmpty())g.renderTooltip(font,Component.literal("Locked / empty overflow slot"),mx,my);
+        if(hoveredSlot!=null&&hoveredSlot.index<54&&!menu.usable(hoveredSlot.index)&&hoveredSlot.getItem().isEmpty())g.renderTooltip(font,Text.of("Locked / empty overflow slot"),mx,my);
     }
 }

@@ -1,4 +1,5 @@
 package com.nanonaitor.banking.client;
+import com.nanonaitor.banking.Text;
 import com.nanonaitor.banking.BankConfig;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.gui.GuiGraphics;
@@ -20,21 +21,21 @@ public final class BankConfigScreen extends Screen {
     private Button saveButton;
     private boolean saving;
     private int page; private String message="";
-    public BankConfigScreen(Screen parent){super(Component.literal("Banking Villagers Config"));this.parent=parent;}
+    public BankConfigScreen(Screen parent){super(Text.of("Banking Villagers Config"));this.parent=parent;}
     @Override protected void init(){
         boolean editable=minecraft.hasSingleplayerServer();
         if(editable){
             if(draft[0]==null){for(int i=0;i<values.length;i++)draft[i]=""+values[i].get();draft[6]=BankConfig.CURRENCY.get();System.arraycopy(draft,0,saved,0,7);draftVillageGeneration=BankConfig.GENERATE_VILLAGE_BANKS.get();savedVillageGeneration=draftVillageGeneration;}
             for(int i=page*3;i<Math.min(7,page*3+3);i++){
                 final int index=i;int y=43+(i%3)*47;
-                var box=new EditBox(font,width/2+65,y,115,18,Component.literal(names[i]));box.setMaxLength(128);box.setValue(draft[i]);box.setResponder(v->{draft[index]=v;updateSaveButton();});addRenderableWidget(box);
+                var box=new EditBox(font,width/2+65,y,115,18,Text.of(names[i]));box.setMaxLength(128);box.setValue(draft[i]);box.setResponder(v->{draft[index]=v;updateSaveButton();});addRenderableWidget(box);
             }
-            if(page==2)addRenderableWidget(CycleButton.onOffBuilder(draftVillageGeneration).create(width/2-180,90,360,20,Component.literal("Generate Village Banks"),(button,value)->{draftVillageGeneration=value;updateSaveButton();}));
+            if(page==2)addRenderableWidget(CycleButton.onOffBuilder(draftVillageGeneration).create(width/2-180,90,360,20,Text.of("Generate Village Banks"),(button,value)->{draftVillageGeneration=value;updateSaveButton();}));
         }
         var prev=addRenderableWidget(Button.builder(Component.literal("<"),b->{page--;rebuildWidgets();}).bounds(width/2-180,height-26,25,20).build());prev.active=editable&&page>0;
         var next=addRenderableWidget(Button.builder(Component.literal(">"),b->{page++;rebuildWidgets();}).bounds(width/2+155,height-26,25,20).build());next.active=editable&&page<2;
-        saveButton=addRenderableWidget(Button.builder(Component.literal("Save Changes"),b->save()).bounds(width/2-105,height-26,100,20).build());updateSaveButton();
-        addRenderableWidget(Button.builder(Component.literal("Done"),b->onClose()).bounds(width/2+5,height-26,100,20).build());
+        saveButton=addRenderableWidget(Button.builder(Text.of("Save Changes"),b->save()).bounds(width/2-105,height-26,100,20).build());updateSaveButton();
+        addRenderableWidget(Button.builder(Text.of("Done"),b->onClose()).bounds(width/2+5,height-26,100,20).build());
     }
     private void updateSaveButton(){if(saveButton!=null)saveButton.active=minecraft.hasSingleplayerServer()&&!saving&&(!java.util.Arrays.equals(draft,saved)||!java.util.Objects.equals(draftVillageGeneration,savedVillageGeneration));}
     private void save(){
@@ -54,13 +55,13 @@ public final class BankConfigScreen extends Screen {
     }
     @Override public void render(GuiGraphics g,int mx,int my,float dt){
         renderBackground(g);g.drawCenteredString(font,title,width/2,10,0xffffff);
-        if(!minecraft.hasSingleplayerServer()){g.drawCenteredString(font,"Open a singleplayer world to edit its settings.",width/2,60,0xffffff);g.drawCenteredString(font,"Multiplayer settings are controlled by the server owner.",width/2,78,0xaaaaaa);}
+        if(!minecraft.hasSingleplayerServer()){g.drawCenteredString(font,Text.of("Open a singleplayer world to edit its settings."),width/2,60,0xffffff);g.drawCenteredString(font,Text.of("Multiplayer settings are controlled by the server owner."),width/2,78,0xaaaaaa);}
         else {
-            g.drawCenteredString(font,"One purchase per upgrade per bank. Page "+(page+1)+"/3",width/2,25,0xaaaaaa);
-            for(int i=page*3;i<Math.min(7,page*3+3);i++){int y=43+(i%3)*47;g.drawString(font,names[i],width/2-180,y+4,0xffffff);g.drawWordWrap(font,Component.literal(notes[i]),width/2-180,y+22,360,0xaaaaaa);}
-            if(page==2)g.drawWordWrap(font,Component.literal("When disabled, no bank locations are added to newly generated villages."),width/2-180,114,360,0xaaaaaa);
+            g.drawCenteredString(font,Text.of("One purchase per upgrade per bank. Page %s/3",page+1),width/2,25,0xaaaaaa);
+            for(int i=page*3;i<Math.min(7,page*3+3);i++){int y=43+(i%3)*47;g.drawString(font,Text.of(names[i]),width/2-180,y+4,0xffffff);g.drawWordWrap(font,Text.of(notes[i]),width/2-180,y+22,360,0xaaaaaa);}
+            if(page==2)g.drawWordWrap(font,Text.of("When disabled, no bank locations are added to newly generated villages."),width/2-180,114,360,0xaaaaaa);
         }
-        g.drawCenteredString(font,message,width/2,height-43,0xffdd77);super.render(g,mx,my,dt);
+        g.drawCenteredString(font,Text.of(message),width/2,height-43,0xffdd77);super.render(g,mx,my,dt);
     }
     @Override public void onClose(){minecraft.setScreen(parent);}
 }
