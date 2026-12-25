@@ -19,19 +19,29 @@ import net.minecraft.world.level.levelgen.structure.templatesystem.JigsawReplace
 import net.minecraft.world.level.levelgen.structure.templatesystem.StructurePlaceSettings;
 import net.minecraft.world.level.levelgen.structure.templatesystem.StructureTemplate;
 import net.minecraftforge.common.MinecraftForge;
+import net.minecraftforge.event.TickEvent;
 import net.minecraftforge.event.level.ChunkEvent;
+import net.minecraftforge.event.server.ServerStoppedEvent;
 
-import java.util.HashSet;
-import java.util.Set;
+import java.util.Queue;
+import java.util.concurrent.ConcurrentLinkedQueue;
 
 /** Adds one standalone bank location to 40% of newly generated villages. */
 public final class VillageBanks {
     private static final ResourceLocation STALL = new ResourceLocation(BankingVillagers.ID, "village/bank_stall");
     private static final long SALT = 0x42414E4B5F535441L;
-    private static final Set<String> PENDING = new HashSet<>();
+    /** New villages whose bank is not decided yet. */
+    private static final Queue<NewVillage> WAITING = new ConcurrentLinkedQueue<>();
+
+    private record NewVillage(ServerLevel level, ChunkPos origin, BoundingBox box) {}
 
     private VillageBanks() {}
-    public static void register() { MinecraftForge.EVENT_BUS.addListener(VillageBanks::loaded); }
+
+    public static void register() {
+        MinecraftForge.EVENT_BUS.addListener(VillageBanks::loaded);
+        MinecraftForge.EVENT_BUS.addListener(VillageBanks::ticked);
+        MinecraftForge.EVENT_BUS.addListener(VillageBanks::stopped);
+    }
 
     private static void loaded(ChunkEvent.Load event) {
         if (!event.isNewChunk() || !(event.getLevel() instanceof ServerLevel level)) return;
@@ -39,16 +49,22 @@ public final class VillageBanks {
         for (var entry : chunk.getAllStarts().entrySet()) {
             StructureStart start = entry.getValue();
             if (start == null || !start.isValid() || !start.getChunkPos().equals(chunk.getPos()) || !isVillage(level, entry.getKey())) continue;
-            ChunkPos origin = start.getChunkPos();
-            BoundingBox box = start.getBoundingBox();
-            String key = key(level, origin);
-            synchronized (PENDING) { if (!PENDING.add(key)) continue; }
-            level.getServer().execute(() -> {
-                try { generate(level, origin, box); }
-                finally { synchronized (PENDING) { PENDING.remove(key); } }
-            });
+            WAITING.add(new NewVillage(level, start.getChunkPos(), start.getBoundingBox()));
         }
     }
+
+    /**
+     * Builds the banks after the tick, one at a time. Never while a chunk is still loading: a bank may stand in the chunk next door, the
+     * server would wait for that chunk, and that chunk would wait for the server. MinecraftServer.execute does not help, because on the
+     * server's own thread it runs at once.
+     */
+    private static void ticked(TickEvent.ServerTickEvent event) {
+        if (event.phase != TickEvent.Phase.END) return;
+        NewVillage village = WAITING.poll();
+        if (village != null) generate(village.level(), village.origin(), village.box());
+    }
+
+    private static void stopped(ServerStoppedEvent event) { WAITING.clear(); }
 
     private static boolean isVillage(ServerLevel level, Structure structure) {
         ResourceLocation id = level.registryAccess().registryOrThrow(Registries.STRUCTURE).getKey(structure);
